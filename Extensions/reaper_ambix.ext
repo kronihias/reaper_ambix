@@ -1,5 +1,5 @@
 @description ambiX (.ambix) file support for REAPER, plus loudness, channel-count and conversion actions
-@version 0.5.0
+@version 0.6.0
 @author Matthias Kronlachner
 @metapackage
 @provides
@@ -36,9 +36,9 @@
   **ambiX: Set channel count of selected track(s) and their sends...**
 
   Sets the track channel count on every selected track and resizes the sends
-  that carried those tracks' full width, so a whole encoder-into-bus chain
-  changes ambisonic order in one step. Partial routings (mono sends, offset
-  taps, hardware outputs) are left alone.
+  that run from channel 1 to channel 1, so a whole encoder-into-bus chain
+  changes ambisonic order in one step. Mono sends, sends at a channel offset
+  and hardware outputs are left alone.
 
   **ambiX: Convert selected item(s) to .ambix file(s)...**
 
@@ -58,18 +58,26 @@
 
   Restart REAPER after installing or updating.
 @changelog
-  - WavPack hybrid (lossy) compression, in the render dialog and in both
-    convert actions: a chosen bit rate per sample and channel, with the noise
-    floor tracking each channel's own level so quiet higher-order channels
-    stay quiet
-  - Both convert actions now use proper dialogs - compression as a dropdown
-    with the same presets the render dialog offers, and real checkboxes -
-    instead of typed y/n answers and a bits-per-sample number
-  - Much faster: libambix now asks WavPack for worker threads on both the
-    encode and decode paths, which it never did before. Measured on 36
-    channels, encoding went from 10.5x to 28.4x realtime and decoding from
-    13.5x to 46.8x, with byte-identical output. Renders and conversions both
-    benefit
-  - Fixed: the progress dialog is shared by every long-running action but its
-    title was fixed to "Normalize item loudness", so conversions and the
-    measure action ran under the wrong caption
+  - Convert actions: a new "After converting" choice in both - leave the
+    project alone, add the result as a new take, or replace the item with it
+  - Convert actions: the playback rate and pitch of a take are no longer baked
+    into the file. It holds the source material unstretched and the item keeps
+    its rate, so a conversion can be undone
+  - Channel count action: sends that run from channel 1 to channel 1 are now
+    resized whatever their current width. Before, a stereo send from a wider
+    track was left at 2 channels. Mono sends and sends at a channel offset are
+    still left alone
+  - Source properties list the tags of WavPack .ambix files (title, comment,
+    recording date and place, ...) and a summary of the recording details
+    SpaceLevelMeter stores
+  - A message tells you when a render could not be written completely, for
+    example because the disk is full. Before, the short file went unnoticed
+  - .ambix files are now read and written by ambixfile, a new MIT-licensed
+    library, instead of libambix. Existing files, projects and render presets
+    keep working
+  - Faster reading of extended files that store the full 3D set
+  - Fixed: after a file was closed and reopened, reading could resume at its
+    start instead of the current position
+  - Fixed: very small WavPack files with a lot of metadata showed no length
+  - Fixed: writing many markers, or markers with long names, could corrupt
+    memory. Names are no longer cut off at 255 bytes
