@@ -230,7 +230,9 @@ void LSFW_SimpleMediaDecoder::GetInfoString(char *buf, int buflen, char *title, 
 
     const char *credits =
             "\r\nreaper_ambix read support by Matthias Kronlachner\r\nwww.matthiaskronlachner.com\r\n"
-            "ambiX format by the Institute of Electronic Music and Acoustics Graz (IEM)\r\nwww.iem.at";
+            "\r\nambiX format:\r\n"
+            "C. Nachbar, F. Zotter, E. Deleflie, A. Sontacchi: \"ambiX - A Suggested Ambisonics Format\", "
+            "Ambisonics Symposium 2011, Lexington, KY, June 2-3, 2011.";
 
     /* tags (title, recording details, markers...) stored by the recorder */
     std::string meta;
