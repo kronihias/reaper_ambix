@@ -60,6 +60,7 @@ void LSFW_SimpleMediaDecoder::Open(const char *filename, int diskreadmode, int d
   
   
   m_length=0;
+  m_lastpos=0; // a new reader starts at 0; SetPosition() relies on this
   m_bps=0;
   m_nch=0;
   m_srate=0;

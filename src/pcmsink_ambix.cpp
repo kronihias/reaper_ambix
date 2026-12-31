@@ -123,6 +123,7 @@ public:
     m_marker_written = false;
     
     m_isopen = false;
+    m_write_failed = false;
     
     m_peakbuild=0;
 
@@ -372,6 +373,20 @@ public:
       if (status != ambixfile::Status::Ok)
         fprintf(stderr, "Error closing file: %s\n", ambixfile::toString(status));
 
+      /* Say so once if the file on disk is not complete. Not if there was no
+       * audio at all (a render cancelled at once): nothing got lost then. */
+      if ((m_write_failed || status != ambixfile::Status::Ok) && m_lensamples > 0 && ShowMessageBox)
+      {
+        char msg[1024];
+        snprintf(msg, sizeof(msg),
+                 "The ambix file could not be written completely and is\n"
+                 "damaged or too short.\n\n"
+                 "Path: %.700s\n\n"
+                 "Common causes: the disk is full, or it was disconnected.",
+                 m_fn.Get());
+        ShowMessageBox(msg, "ambix write error", 0);
+      }
+
       printf("close the file...\n");
     }
 
@@ -472,8 +487,12 @@ public:
       in += m_dummychannels;
     }
 
-    if (m_writer.write(&m_writebuf[0], len) != len)
+    // the destructor tells the user; this may not be the main thread
+    if (!m_write_failed && m_writer.write(&m_writebuf[0], len) != len)
+    {
+      m_write_failed = true;
       fprintf(stderr, "ambix: short write (disk full?)\n");
+    }
 
     // done writing
   }
@@ -579,6 +598,7 @@ private:
   bool m_marker_written; // true if the marker chunk has already been written
   
   bool m_isopen;
+  bool m_write_failed; // a write came up short: the file is not complete
   
   ambixfile::Writer m_writer;
   int m_wanted_fileformat; // AMBIX_CFG_FORMAT_*
