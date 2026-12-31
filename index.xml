@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<index version="1" name="reaper_ambix" commit="022277fce51d2261022fcb064ad2f5a4b47d92be">
+<index version="1" name="reaper_ambix" commit="819ed96b2f16df807b2f77d334aa0688c5b05f5a">
   <category name="Extensions">
     <reapack name="reaper_ambix.ext" type="extension" desc="ambiX (.ambix) file support for REAPER, plus loudness, channel-count and conversion actions">
       <metadata>
@@ -15,7 +15,7 @@
 {\pard \ql \f0 \fs24 \sa180 \li0 \fi0 {\b ambiX: Measure loudness of selected item(s) (LUFS)}\par}
 {\pard \ql \f0 \fs24 \sa180 \li0 \fi0 The same measurement, reported to the console and changing nothing, with the quietest/loudest/spread across a batch. Unlike REAPER's own item loudness analysis it knows about ambisonics.\par}
 {\pard \ql \f0 \fs24 \sa180 \li0 \fi0 {\b ambiX: Set channel count of selected track(s) and their sends...}\par}
-{\pard \ql \f0 \fs24 \sa180 \li0 \fi0 Sets the track channel count on every selected track and resizes the sends that carried those tracks' full width, so a whole encoder-into-bus chain changes ambisonic order in one step. Partial routings (mono sends, offset taps, hardware outputs) are left alone.\par}
+{\pard \ql \f0 \fs24 \sa180 \li0 \fi0 Sets the track channel count on every selected track and resizes the sends that run from channel 1 to channel 1, so a whole encoder-into-bus chain changes ambisonic order in one step. Mono sends, sends at a channel offset and hardware outputs are left alone.\par}
 {\pard \ql \f0 \fs24 \sa180 \li0 \fi0 {\b ambiX: Convert selected item(s) to .ambix file(s)...}\par}
 {\pard \ql \f0 \fs24 \sa180 \li0 \fi0 Writes each selected item out as an .ambix file next to its source media, item by item rather than through the render dialog. Container and compression are picked from a dropdown, lossless or lossy. The project can be left alone, or each item can gain the result as an extra take, or be pointed straight at it. A take's playback rate is not baked in: the file holds the source material unstretched and the item keeps the rate, so the conversion can be undone.\par}
 {\pard \ql \f0 \fs24 \sa180 \li0 \fi0 {\b ambiX: Convert selected item(s) from FuMa to ambiX...}\par}
@@ -86,6 +86,36 @@
         <source platform="windows-arm64ec" file="reaper_ambix.dll">https://github.com/kronihias/reaper_ambix/releases/download/v0.5.0/reaper_ambix-winarm64.dll</source>
         <source platform="linux64" file="reaper_ambix.so">https://github.com/kronihias/reaper_ambix/releases/download/v0.5.0/reaper_ambix-x86_64.so</source>
         <source platform="linux-aarch64" file="reaper_ambix.so">https://github.com/kronihias/reaper_ambix/releases/download/v0.5.0/reaper_ambix-aarch64.so</source>
+      </version>
+      <version name="0.6.0" author="Matthias Kronlachner" time="2026-12-31T08:21:15Z">
+        <changelog><![CDATA[- Convert actions: a new "After converting" choice in both - leave the
+  project alone, add the result as a new take, or replace the item with it
+- Convert actions: the playback rate and pitch of a take are no longer baked
+  into the file. It holds the source material unstretched and the item keeps
+  its rate, so a conversion can be undone
+- Channel count action: sends that run from channel 1 to channel 1 are now
+  resized whatever their current width. Before, a stereo send from a wider
+  track was left at 2 channels. Mono sends and sends at a channel offset are
+  still left alone
+- Source properties list the tags of WavPack .ambix files (title, comment,
+  recording date and place, ...) and a summary of the recording details
+  SpaceLevelMeter stores
+- A message tells you when a render could not be written completely, for
+  example because the disk is full. Before, the short file went unnoticed
+- .ambix files are now read and written by ambixfile, a new MIT-licensed
+  library, instead of libambix. Existing files, projects and render presets
+  keep working
+- Faster reading of extended files that store the full 3D set
+- Fixed: after a file was closed and reopened, reading could resume at its
+  start instead of the current position
+- Fixed: very small WavPack files with a lot of metadata showed no length
+- Fixed: writing many markers, or markers with long names, could corrupt
+  memory. Names are no longer cut off at 255 bytes]]></changelog>
+        <source platform="darwin" file="reaper_ambix.dylib">https://github.com/kronihias/reaper_ambix/releases/download/v0.6.0/reaper_ambix.dylib</source>
+        <source platform="win64" file="reaper_ambix.dll">https://github.com/kronihias/reaper_ambix/releases/download/v0.6.0/reaper_ambix-win64.dll</source>
+        <source platform="windows-arm64ec" file="reaper_ambix.dll">https://github.com/kronihias/reaper_ambix/releases/download/v0.6.0/reaper_ambix-winarm64.dll</source>
+        <source platform="linux64" file="reaper_ambix.so">https://github.com/kronihias/reaper_ambix/releases/download/v0.6.0/reaper_ambix-x86_64.so</source>
+        <source platform="linux-aarch64" file="reaper_ambix.so">https://github.com/kronihias/reaper_ambix/releases/download/v0.6.0/reaper_ambix-aarch64.so</source>
       </version>
     </reapack>
   </category>
